@@ -1,7 +1,7 @@
 Add-Type -AssemblyName System.Drawing
 $dir = "D:\projects\autism_communication_app\assets\symbols"
 New-Item -ItemType Directory -Force -Path $dir | Out-Null
-$S = 256
+$script:IconSize = 256
 $ink = [System.Drawing.Color]::FromArgb(44,62,80)
 $skin = [System.Drawing.Color]::FromArgb(255,205,160)
 $hair = [System.Drawing.Color]::FromArgb(90,56,36)
@@ -11,7 +11,7 @@ $red = [System.Drawing.Color]::FromArgb(229,57,53)
 $white = [System.Drawing.Color]::White
 
 function New-BoardImage {
-  $bmp = New-Object System.Drawing.Bitmap $S, $S
+  $bmp = New-Object System.Drawing.Bitmap $script:IconSize, $script:IconSize
   $g = [System.Drawing.Graphics]::FromImage($bmp)
   $g.SmoothingMode = "AntiAlias"
   $g.Clear($white)
@@ -19,7 +19,7 @@ function New-BoardImage {
 }
 function Brush([System.Drawing.Color]$c) { New-Object System.Drawing.SolidBrush $c }
 function Pen([System.Drawing.Color]$c, [int]$w) { New-Object System.Drawing.Pen -ArgumentList $c, $w }
-function X([double]$v) { return [int]($v / 100.0 * $S) }
+function X([double]$v) { return [int]($v / 100.0 * $script:IconSize) }
 function Box([double]$x,[double]$y,[double]$w,[double]$h) {
   New-Object System.Drawing.Rectangle (X $x),(X $y),(X $w),(X $h)
 }
