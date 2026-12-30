@@ -4,6 +4,8 @@ import 'dart:typed_data';
 import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
+import 'package:provider/provider.dart';
+import '../services/tts_service.dart';
 
 class SpellingGameScreen extends StatefulWidget {
   const SpellingGameScreen({super.key});
@@ -14,9 +16,9 @@ class SpellingGameScreen extends StatefulWidget {
 
 class _SpellWord {
   final String text;
-  final Color color;
+  final String asset;
 
-  const _SpellWord(this.text, this.color);
+  const _SpellWord(this.text, this.asset);
 
   String get letters => text.toUpperCase();
 }
@@ -45,16 +47,16 @@ class _LetterBalloon {
 class _SpellingGameScreenState extends State<SpellingGameScreen>
     with SingleTickerProviderStateMixin {
   static const _words = <_SpellWord>[
-    _SpellWord('cat', Color(0xFFFF9F1C)),
-    _SpellWord('dog', Color(0xFFC47A3A)),
-    _SpellWord('sun', Color(0xFFFFD23F)),
-    _SpellWord('ball', Color(0xFFFF5A7A)),
-    _SpellWord('hat', Color(0xFFB983FF)),
-    _SpellWord('bus', Color(0xFFFFD23F)),
-    _SpellWord('cup', Color(0xFF4D96FF)),
-    _SpellWord('pig', Color(0xFFFF7AD9)),
-    _SpellWord('bee', Color(0xFFFFD23F)),
-    _SpellWord('car', Color(0xFF4D96FF)),
+    _SpellWord('cat', 'assets/spelling/cat.jpg'),
+    _SpellWord('dog', 'assets/spelling/dog.jpg'),
+    _SpellWord('sun', 'assets/spelling/sun.jpg'),
+    _SpellWord('ball', 'assets/spelling/ball.jpg'),
+    _SpellWord('hat', 'assets/spelling/hat.jpg'),
+    _SpellWord('bus', 'assets/spelling/bus.jpg'),
+    _SpellWord('cup', 'assets/spelling/cup.jpg'),
+    _SpellWord('pig', 'assets/spelling/pig.jpg'),
+    _SpellWord('bee', 'assets/spelling/bee.jpg'),
+    _SpellWord('car', 'assets/spelling/car.jpg'),
   ];
 
   static const _balloonColors = <Color>[
@@ -110,6 +112,23 @@ class _SpellingGameScreenState extends State<SpellingGameScreen>
       _wordIndex = 0;
       _startWord();
     });
+    _say(_word.text);
+  }
+
+  void _say(String text) {
+    if (!mounted || text.trim().isEmpty) return;
+    context.read<TtsService>().speak(text);
+  }
+
+  void _sayLetter(String letter, bool finished) {
+    _say(letter);
+    if (!finished) return;
+    final ticket = _advanceTicket;
+    final word = _word.text;
+    Future.delayed(const Duration(milliseconds: 700), () {
+      if (!mounted || ticket != _advanceTicket) return;
+      _say(word);
+    });
   }
 
   void _startWord() {
@@ -136,11 +155,12 @@ class _SpellingGameScreenState extends State<SpellingGameScreen>
     _stars += 1;
     _startWord();
     setState(() {});
+    _say(_word.text);
   }
 
   void _scheduleNext() {
     final ticket = _advanceTicket;
-    Future.delayed(const Duration(milliseconds: 1100), () {
+    Future.delayed(const Duration(milliseconds: 2200), () {
       if (!mounted || ticket != _advanceTicket || !_celebrating) return;
       _nextWord();
     });
@@ -190,12 +210,15 @@ class _SpellingGameScreenState extends State<SpellingGameScreen>
     if (_celebrating || _mode != 'balloons') return;
     final balloon = _balloons[index];
     final needed = _word.letters[_place];
-    if (balloon.letter == needed) {
+    final correct = balloon.letter == needed;
+    final finished = correct && _place + 1 >= _word.letters.length;
+    if (correct) {
       _built[_place] = needed;
       _correct();
     } else {
       _wrong();
     }
+    _sayLetter(balloon.letter, finished);
     if (!_celebrating) {
       _balloons[index] = _spawn();
     }
@@ -205,13 +228,16 @@ class _SpellingGameScreenState extends State<SpellingGameScreen>
   void _tapPoolLetter(int index) {
     if (_celebrating || _mode != 'builder' || index >= _pool.length) return;
     final letter = _pool[index];
-    if (letter == _word.letters[_place]) {
+    final correct = letter == _word.letters[_place];
+    final finished = correct && _place + 1 >= _word.letters.length;
+    if (correct) {
       _built[_place] = letter;
       _pool.removeAt(index);
       _correct();
     } else {
       _wrong();
     }
+    _sayLetter(letter, finished);
     setState(() {});
   }
 
@@ -331,8 +357,8 @@ class _SpellingGameScreenState extends State<SpellingGameScreen>
               _playHeader('Word Builder'),
               const SizedBox(height: 8),
               SizedBox(
-                height: 140,
-                child: _Picture(word: _word),
+                height: 170,
+                child: _wordArt(),
               ),
               const SizedBox(height: 12),
               _slots(),
@@ -362,7 +388,11 @@ class _SpellingGameScreenState extends State<SpellingGameScreen>
     return Row(
       children: [
         IconButton(
-          onPressed: () => setState(() => _mode = 'menu'),
+          onPressed: () {
+            _advanceTicket++;
+            if (mounted) context.read<TtsService>().stop();
+            setState(() => _mode = 'menu');
+          },
           icon: const Icon(Icons.arrow_back),
           color: const Color(0xFF1A3A5C),
         ),
@@ -405,6 +435,8 @@ class _SpellingGameScreenState extends State<SpellingGameScreen>
       padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
       child: Column(
         children: [
+          SizedBox(height: 88, child: _wordArt()),
+          const SizedBox(height: 4),
           Text(
             _word.letters,
             style: const TextStyle(
@@ -418,6 +450,13 @@ class _SpellingGameScreenState extends State<SpellingGameScreen>
           _slots(),
         ],
       ),
+    );
+  }
+
+  Widget _wordArt() {
+    return Image.asset(
+      _word.asset,
+      fit: BoxFit.contain,
     );
   }
 
@@ -555,180 +594,6 @@ class _LetterButton extends StatelessWidget {
       ),
     );
   }
-}
-
-class _Picture extends StatelessWidget {
-  final _SpellWord word;
-
-  const _Picture({required this.word});
-
-  @override
-  Widget build(BuildContext context) {
-    return CustomPaint(
-      painter: _ThingPainter(word.text),
-      child: const SizedBox.expand(),
-    );
-  }
-}
-
-class _ThingPainter extends CustomPainter {
-  final String word;
-
-  _ThingPainter(this.word);
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final c = Offset(size.width / 2, size.height / 2);
-    final paint = Paint()..color = _color();
-    switch (word) {
-      case 'sun':
-        canvas.drawCircle(c, 28, paint);
-        final ray = Paint()
-          ..color = const Color(0xFFFFB703)
-          ..strokeWidth = 6
-          ..strokeCap = StrokeCap.round;
-        for (var i = 0; i < 8; i++) {
-          final a = i * math.pi / 4;
-          canvas.drawLine(
-            c + Offset(math.cos(a), math.sin(a)) * 36,
-            c + Offset(math.cos(a), math.sin(a)) * 52,
-            ray,
-          );
-        }
-      case 'ball':
-        canvas.drawCircle(c, 34, paint);
-        canvas.drawArc(
-          Rect.fromCircle(center: c, radius: 34),
-          -0.4,
-          2.2,
-          false,
-          Paint()
-            ..color = Colors.white
-            ..style = PaintingStyle.stroke
-            ..strokeWidth = 5,
-        );
-      case 'hat':
-        canvas.drawOval(
-          Rect.fromCenter(center: c.translate(0, 16), width: 90, height: 22),
-          paint,
-        );
-        canvas.drawRRect(
-          RRect.fromRectAndRadius(
-            Rect.fromCenter(center: c.translate(0, -6), width: 48, height: 36),
-            const Radius.circular(8),
-          ),
-          paint,
-        );
-      case 'bus':
-        canvas.drawRRect(
-          RRect.fromRectAndRadius(
-            Rect.fromCenter(center: c, width: 100, height: 52),
-            const Radius.circular(10),
-          ),
-          paint,
-        );
-        canvas.drawCircle(c.translate(-28, 28), 8, Paint()..color = const Color(0xFF1A3A5C));
-        canvas.drawCircle(c.translate(28, 28), 8, Paint()..color = const Color(0xFF1A3A5C));
-      case 'cup':
-        canvas.drawRRect(
-          RRect.fromRectAndRadius(
-            Rect.fromCenter(center: c, width: 48, height: 46),
-            const Radius.circular(6),
-          ),
-          paint,
-        );
-        canvas.drawArc(
-          Rect.fromCenter(center: c.translate(30, 0), width: 24, height: 28),
-          -1.2,
-          2.4,
-          false,
-          Paint()
-            ..color = paint.color
-            ..style = PaintingStyle.stroke
-            ..strokeWidth = 6,
-        );
-      case 'car':
-        canvas.drawRRect(
-          RRect.fromRectAndRadius(
-            Rect.fromCenter(center: c.translate(0, 8), width: 100, height: 32),
-            const Radius.circular(8),
-          ),
-          paint,
-        );
-        canvas.drawRRect(
-          RRect.fromRectAndRadius(
-            Rect.fromCenter(center: c.translate(6, -12), width: 52, height: 26),
-            const Radius.circular(8),
-          ),
-          paint,
-        );
-        canvas.drawCircle(c.translate(-28, 24), 9, Paint()..color = const Color(0xFF1A3A5C));
-        canvas.drawCircle(c.translate(28, 24), 9, Paint()..color = const Color(0xFF1A3A5C));
-      default:
-        canvas.drawCircle(c, 34, paint);
-        canvas.drawCircle(c.translate(-12, -8), 4, Paint()..color = const Color(0xFF1A3A5C));
-        canvas.drawCircle(c.translate(12, -8), 4, Paint()..color = const Color(0xFF1A3A5C));
-        canvas.drawArc(
-          Rect.fromCenter(center: c.translate(0, 8), width: 22, height: 16),
-          0.2,
-          2.7,
-          false,
-          Paint()
-            ..color = const Color(0xFF1A3A5C)
-            ..style = PaintingStyle.stroke
-            ..strokeWidth = 3,
-        );
-        if (word == 'cat' || word == 'dog') {
-          final ear = Path()
-            ..moveTo(c.dx - 24, c.dy - 18)
-            ..lineTo(c.dx - 10, c.dy - 36)
-            ..lineTo(c.dx - 4, c.dy - 16)
-            ..close();
-          canvas.drawPath(ear, paint);
-          canvas.drawPath(ear.shift(const Offset(28, 0)), paint);
-        }
-        if (word == 'pig') {
-          canvas.drawOval(
-            Rect.fromCenter(center: c.translate(0, 6), width: 18, height: 12),
-            Paint()..color = const Color(0xFFFF5A8A),
-          );
-        }
-        if (word == 'bee') {
-          canvas.drawRect(
-            Rect.fromCenter(center: c, width: 8, height: 50),
-            Paint()..color = const Color(0xFF1A3A5C),
-          );
-        }
-    }
-  }
-
-  Color _color() {
-    switch (word) {
-      case 'cat':
-        return const Color(0xFFFF9F1C);
-      case 'dog':
-        return const Color(0xFFC47A3A);
-      case 'sun':
-        return const Color(0xFFFFD23F);
-      case 'ball':
-        return const Color(0xFFFF5A7A);
-      case 'hat':
-        return const Color(0xFFB983FF);
-      case 'bus':
-        return const Color(0xFFFFD23F);
-      case 'cup':
-        return const Color(0xFF4D96FF);
-      case 'pig':
-        return const Color(0xFFFF7AD9);
-      case 'bee':
-        return const Color(0xFFFFD23F);
-      default:
-        return const Color(0xFF4D96FF);
-    }
-  }
-
-  @override
-  bool shouldRepaint(covariant _ThingPainter oldDelegate) => oldDelegate.word != word;
 }
 
 class _LetterSkyPainter extends CustomPainter {
