@@ -59,6 +59,7 @@ class _SpellingGameScreenState extends State<SpellingGameScreen>
     _SpellWord('car', 'assets/spelling/car.jpg'),
   ];
 
+  static const _cheers = ['Well Done!!', 'Nice Work!!', 'Great Job!!'];
   static const _balloonColors = <Color>[
     Color(0xFFFF5A7A),
     Color(0xFFFF9F1C),
@@ -79,6 +80,8 @@ class _SpellingGameScreenState extends State<SpellingGameScreen>
   int _stars = 0;
   int _wordIndex = 0;
   int _place = 0;
+  int _cheerPick = 0;
+  String _cheerText = 'Well Done!!';
   bool _celebrating = false;
   int _advanceTicket = 0;
   final List<String?> _built = [];
@@ -121,14 +124,8 @@ class _SpellingGameScreenState extends State<SpellingGameScreen>
   }
 
   void _sayLetter(String letter, bool finished) {
+    if (finished) return;
     _say(letter);
-    if (!finished) return;
-    final ticket = _advanceTicket;
-    final word = _word.text;
-    Future.delayed(const Duration(milliseconds: 700), () {
-      if (!mounted || ticket != _advanceTicket) return;
-      _say(word);
-    });
   }
 
   void _startWord() {
@@ -152,18 +149,9 @@ class _SpellingGameScreenState extends State<SpellingGameScreen>
   void _nextWord() {
     if (!_celebrating) return;
     _wordIndex += 1;
-    _stars += 1;
     _startWord();
     setState(() {});
     _say(_word.text);
-  }
-
-  void _scheduleNext() {
-    final ticket = _advanceTicket;
-    Future.delayed(const Duration(milliseconds: 2200), () {
-      if (!mounted || ticket != _advanceTicket || !_celebrating) return;
-      _nextWord();
-    });
   }
 
   void _correct() {
@@ -171,7 +159,10 @@ class _SpellingGameScreenState extends State<SpellingGameScreen>
     _place += 1;
     if (_place >= _word.letters.length) {
       _celebrating = true;
-      _scheduleNext();
+      _cheerText = _cheers[_cheerPick % _cheers.length];
+      _cheerPick += 1;
+      _stars += 1;
+      _say(_cheerText);
     }
   }
 
@@ -253,6 +244,7 @@ class _SpellingGameScreenState extends State<SpellingGameScreen>
 
   @override
   Widget build(BuildContext context) {
+    if (_celebrating) return _celebration();
     return switch (_mode) {
       'balloons' => _balloonMode(),
       'builder' => _builderMode(),
@@ -338,7 +330,6 @@ class _SpellingGameScreenState extends State<SpellingGameScreen>
                   },
                 ),
               ),
-              if (_celebrating) _cheer(),
             ],
           ),
         ),
@@ -376,7 +367,6 @@ class _SpellingGameScreenState extends State<SpellingGameScreen>
                 ],
               ),
               const SizedBox(height: 12),
-              if (_celebrating) _cheer(),
             ],
           ),
         ),
@@ -493,12 +483,78 @@ class _SpellingGameScreenState extends State<SpellingGameScreen>
     );
   }
 
-  Widget _cheer() {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 12),
-      child: FilledButton(
-        onPressed: _nextWord,
-        child: Text('Yes! ${_word.letters}'),
+  Widget _celebration() {
+    return Scaffold(
+      backgroundColor: const Color(0xFFFFF8E7),
+      body: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(20, 16, 20, 20),
+          child: Column(
+            children: [
+              const Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Icon(Icons.star, color: Color(0xFFFFB703), size: 78),
+                  Icon(Icons.star, color: Color(0xFFFFB703), size: 92),
+                  Icon(Icons.star, color: Color(0xFFFFB703), size: 78),
+                ],
+              ),
+              const SizedBox(height: 8),
+              Expanded(child: _wordArt()),
+              const SizedBox(height: 8),
+              Text(
+                _cheerText,
+                textAlign: TextAlign.center,
+                style: const TextStyle(
+                  fontSize: 40,
+                  fontWeight: FontWeight.w900,
+                  color: Color(0xFF1A3A5C),
+                ),
+              ),
+              const SizedBox(height: 18),
+              _BoardButton(label: 'Next', onTap: _nextWord),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _BoardButton extends StatelessWidget {
+  final String label;
+  final VoidCallback onTap;
+
+  const _BoardButton({required this.label, required this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        width: double.infinity,
+        height: 88,
+        alignment: Alignment.center,
+        decoration: BoxDecoration(
+          color: const Color(0xFFFFF8E7),
+          borderRadius: BorderRadius.circular(22),
+          border: Border.all(color: const Color(0xFFC4A46A), width: 3),
+          boxShadow: const [
+            BoxShadow(
+              color: Color(0xFFC4A46A),
+              blurRadius: 0,
+              offset: Offset(0, 6),
+            ),
+          ],
+        ),
+        child: Text(
+          label,
+          style: const TextStyle(
+            fontSize: 36,
+            fontWeight: FontWeight.w900,
+            color: Color(0xFF3E3428),
+          ),
+        ),
       ),
     );
   }
