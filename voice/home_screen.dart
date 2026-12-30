@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../models/board.dart';
+import '../models/word_item.dart';
 import '../models/app_settings.dart';
 import '../services/storage_service.dart';
 import '../widgets/pin_dialog.dart';
 import 'board_screen.dart';
+import 'games_screen.dart';
 import 'parent_zone_screen.dart';
 import 'settings_screen.dart';
 
@@ -34,6 +36,7 @@ class _HomeScreenState extends State<HomeScreen> {
   Future<void> _loadData() async {
     final storage = context.read<StorageService>();
     final boards = await storage.loadBoards();
+    await _ensureGameBoards(storage, boards);
     final settings = await storage.loadSettings();
 
     if (mounted) {
@@ -44,6 +47,64 @@ class _HomeScreenState extends State<HomeScreen> {
         _loading = false;
       });
     }
+  }
+
+  /// Games is its own board on every level. Balloon Pop is stored only on Early.
+  Future<void> _ensureGameBoards(StorageService storage, List<Board> boards) async {
+    var changed = false;
+
+    Board? byId(String id) {
+      for (final board in boards) {
+        if (board.id == id) return board;
+      }
+      return null;
+    }
+
+    void addBoard(Board board) {
+      if (byId(board.id) != null) return;
+      boards.add(board);
+      changed = true;
+    }
+
+    addBoard(Board(
+      id: 'games_early',
+      name: 'Games',
+      level: 'early',
+      order: -1,
+      words: [
+        WordItem(
+          id: 'game_balloons',
+          label: 'Balloons',
+          category: 'balloons',
+          order: 0,
+        ),
+      ],
+    ));
+    addBoard(Board(
+      id: 'games_growing',
+      name: 'Games',
+      level: 'growing',
+      order: -1,
+    ));
+    addBoard(Board(
+      id: 'games_expanding',
+      name: 'Games',
+      level: 'expanding',
+      order: -1,
+    ));
+
+    final early = byId('games_early');
+    if (early != null && !early.words.any((word) => word.id == 'game_balloons')) {
+      early.words.add(WordItem(
+        id: 'game_balloons',
+        label: 'Balloons',
+        category: 'balloons',
+        order: 0,
+      ));
+      changed = true;
+    }
+
+    if (changed) await storage.saveBoards(boards);
   }
 
   /// Returns true if the user is allowed to proceed (lock off or correct PIN).
@@ -174,10 +235,13 @@ class _HomeScreenState extends State<HomeScreen> {
                               return _BoardChoice(
                                 board: board,
                                 onTap: () {
+                                  final isGames = board.id.startsWith('games_');
                                   Navigator.push(
                                     context,
                                     MaterialPageRoute(
-                                      builder: (_) => BoardScreen(board: board),
+                                      builder: (_) => isGames
+                                          ? GamesScreen(board: board)
+                                          : BoardScreen(board: board),
                                     ),
                                   ).then((_) => _loadData());
                                 },
@@ -334,6 +398,7 @@ Color _colorForBoard(String name) {
   if (n.contains('color') || n.contains('colour')) {
     return const Color(0xFFE4F4B4);
   }
+  if (n.contains('game')) return const Color(0xFF9AD7FF);
   if (n.contains('play')) return const Color(0xFFC6F0C4);
   if (n.contains('school')) return const Color(0xFFFFF3A1);
 
