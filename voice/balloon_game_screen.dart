@@ -4,6 +4,8 @@ import 'dart:typed_data';
 import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
+import 'package:provider/provider.dart';
+import '../services/tts_service.dart';
 
 class BalloonGameScreen extends StatefulWidget {
   const BalloonGameScreen({super.key});
@@ -12,11 +14,38 @@ class BalloonGameScreen extends StatefulWidget {
   State<BalloonGameScreen> createState() => _BalloonGameScreenState();
 }
 
+class _Step {
+  final String note;
+  final int wordId;
+  final String word;
+
+  const _Step(this.note, this.wordId, this.word);
+}
+
 class _Song {
   final String name;
-  final List<String> notes;
+  final List<_Step> steps;
 
-  const _Song(this.name, this.notes);
+  const _Song(this.name, this.steps);
+
+  int get length => steps.length;
+}
+
+_Song _song(String name, String pattern) {
+  final steps = <_Step>[];
+  var id = -1;
+  var word = '';
+  for (final token in pattern.split(RegExp(r'\s+'))) {
+    if (token.isEmpty) continue;
+    final cut = token.indexOf('*');
+    final note = cut == -1 ? token : token.substring(0, cut);
+    if (cut != -1) {
+      id += 1;
+      word = token.substring(cut + 1).replaceAll('_', ' ');
+    }
+    steps.add(_Step(note, id, word));
+  }
+  return _Song(name, steps);
 }
 
 class _Balloon {
@@ -48,86 +77,101 @@ class _Burst {
 
 class _BalloonGameScreenState extends State<BalloonGameScreen>
     with SingleTickerProviderStateMixin {
-  static const _songs = <_Song>[
-    _Song('Twinkle Twinkle Little Star', [
-      'C4', 'C4', 'G4', 'G4', 'A4', 'A4', 'G4',
-      'F4', 'F4', 'E4', 'E4', 'D4', 'D4', 'C4',
-      'G4', 'G4', 'F4', 'F4', 'E4', 'E4', 'D4',
-      'G4', 'G4', 'F4', 'F4', 'E4', 'E4', 'D4',
-      'C4', 'C4', 'G4', 'G4', 'A4', 'A4', 'G4',
-      'F4', 'F4', 'E4', 'E4', 'D4', 'D4', 'C4',
-    ]),
-    _Song('Old MacDonald', [
-      'G4', 'G4', 'G4', 'D4', 'E4', 'E4', 'D4', 'B4', 'B4', 'A4', 'A4', 'G4',
-      'D4', 'G4', 'G4', 'G4', 'D4', 'E4', 'E4', 'D4', 'B4', 'B4', 'A4', 'A4', 'G4',
-    ]),
-    _Song('Pop Goes the Weasel', [
-      'C4', 'C4', 'D4', 'D4', 'E4', 'G4', 'E4', 'C4', 'G3',
-      'C4', 'C4', 'D4', 'D4', 'E4', 'C4', 'G3',
-      'C4', 'C4', 'D4', 'D4', 'E4', 'G4', 'E4', 'C4',
-      'C5', 'D4', 'F4', 'E4', 'C4', 'C4',
-    ]),
-    _Song('Mary Had a Little Lamb', [
-      'E4', 'D4', 'C4', 'D4', 'E4', 'E4', 'E4',
-      'D4', 'D4', 'D4', 'E4', 'G4', 'G4',
-      'E4', 'D4', 'C4', 'D4', 'E4', 'E4', 'E4', 'E4',
-      'D4', 'D4', 'E4', 'D4', 'C4',
-    ]),
-    _Song('Row, Row, Row Your Boat', [
-      'C4', 'C4', 'C4', 'D4', 'E4',
-      'E4', 'D4', 'E4', 'F4', 'G4',
-      'C5', 'C5', 'C5', 'G4', 'G4', 'G4', 'E4', 'E4', 'E4', 'C4', 'C4', 'C4',
-      'G4', 'F4', 'E4', 'D4', 'C4',
-    ]),
-    _Song('London Bridge', [
-      'G4', 'A4', 'G4', 'F4', 'E4', 'F4', 'G4',
-      'D4', 'E4', 'F4',
-      'E4', 'F4', 'G4',
-      'G4', 'A4', 'G4', 'F4', 'E4', 'F4', 'G4',
-      'D4', 'G4', 'E4', 'C4',
-    ]),
-    _Song('Itsy Bitsy Spider', [
-      'G4', 'C5', 'C5', 'C5', 'D5', 'E5', 'E5',
-      'E5', 'D5', 'C5', 'D5', 'E5', 'C5',
-      'E5', 'E5', 'F5', 'G5',
-      'G5', 'F5', 'E5', 'F5', 'G5', 'E5',
-    ]),
-    _Song('The Wheels on the Bus', [
-      'C4', 'F4', 'F4', 'F4', 'A4', 'G4', 'A4', 'C5', 'A4', 'G4', 'F4',
-      'C5', 'A4', 'G4', 'F4',
-      'G4', 'A4', 'G4', 'F4', 'E4', 'F4',
-    ]),
-    _Song('Happy Birthday', [
-      'G4', 'G4', 'A4', 'G4', 'C5', 'B4',
-      'G4', 'G4', 'A4', 'G4', 'D5', 'C5',
-      'G4', 'G4', 'G5', 'E5', 'C5', 'B4', 'A4',
-      'F5', 'F5', 'E5', 'C5', 'D5', 'C5',
-    ]),
-    _Song('Jingle Bells', [
-      'E4', 'E4', 'E4',
-      'E4', 'E4', 'E4',
-      'E4', 'G4', 'C4', 'D4', 'E4',
-      'F4', 'F4', 'F4', 'F4',
-      'F4', 'E4', 'E4', 'E4', 'E4',
-      'G4', 'G4', 'F4', 'D4', 'C4',
-    ]),
-    _Song("If You're Happy and You Know It", [
-      'G4', 'G4', 'C5', 'C5', 'C5', 'C5', 'C5', 'C5', 'B4', 'C5', 'D5',
-      'G4', 'G4', 'D5', 'D5', 'D5', 'D5', 'D5', 'D5', 'C5', 'D5', 'E5',
-      'E5', 'E5',
-    ]),
-    _Song('Hot Cross Buns', [
-      'E4', 'D4', 'C4',
-      'E4', 'D4', 'C4',
-      'C4', 'C4', 'C4', 'C4', 'D4', 'D4', 'D4', 'D4',
-      'E4', 'D4', 'C4',
-    ]),
-    _Song('Rain, Rain, Go Away', [
-      'G4', 'G4', 'E4',
-      'G4', 'G4', 'E4',
-      'G4', 'A4', 'B4', 'A4',
-      'G4', 'E4', 'D4', 'C4',
-    ]),
+  static final _songs = <_Song>[
+    _song(
+      'Twinkle Twinkle Little Star',
+      'C4*Twinkle C4 G4*Twinkle G4 A4*little A4 G4*star '
+          'F4*How F4*I E4*wonder E4 D4*what D4*you C4*are '
+          'G4*Up G4*above F4 F4*the E4*world E4*so D4*high '
+          'G4*Like G4*a F4*diamond F4 E4*in E4*the D4*sky '
+          'C4*Twinkle C4 G4*Twinkle G4 A4*little A4 G4*star '
+          'F4*How F4*I E4*wonder E4 D4*what D4*you C4*are',
+    ),
+    _song(
+      'Old MacDonald',
+      'G4*Old G4*MacDonald G4 D4 E4*had E4*a D4*farm '
+          'B4*E B4*I A4*E A4*I G4*O '
+          'D4*And G4*on G4*that G4*farm D4*he E4*had E4*a D4*cow '
+          'B4*E B4*I A4*E A4*I G4*O',
+    ),
+    _song(
+      'Pop Goes the Weasel',
+      'C4*All C4*around D4 D4*the E4*cobbler\'s G4 E4 C4*bench G3 '
+          'C4*The C4*monkey D4 D4*chased E4*the C4*weasel G3 '
+          'C4*The C4*monkey D4 D4*thought E4*twas G4*all E4*in C4*fun '
+          'C5*Pop D4*goes F4*the E4*weasel C4 C4',
+    ),
+    _song(
+      'Mary Had a Little Lamb',
+      'E4*Mary D4 C4*had D4*a E4*little E4 E4*lamb '
+          'D4*little D4 D4*lamb E4*little G4 G4*lamb '
+          'E4*Mary D4 C4*had D4*a E4*little E4 E4*lamb E4*its '
+          'D4*fleece D4*was E4*white D4*as C4*snow',
+    ),
+    _song(
+      'Row, Row, Row Your Boat',
+      'C4*Row C4*row C4*row D4*your E4*boat '
+          'E4*Gently D4 E4*down F4*the G4*stream '
+          'C5*Merrily C5 C5 G4*merrily G4 G4 E4*merrily E4 E4 C4*merrily C4 C4 '
+          'G4*Life F4*is E4*but D4*a C4*dream',
+    ),
+    _song(
+      'London Bridge',
+      'G4*London A4 G4*Bridge F4*is E4*falling F4 G4*down '
+          'D4*falling E4 F4*down '
+          'E4*falling F4 G4*down '
+          'G4*London A4 G4*Bridge F4*is E4*falling F4 G4*down '
+          'D4*My G4*fair E4*lady C4',
+    ),
+    _song(
+      'Itsy Bitsy Spider',
+      'G4*The C5*itsy C5 C5*bitsy D5 E5*spider E5 '
+          'E5*went D5*up C5*the D5*water E5 C5*spout '
+          'E5*Down E5*came F5*the G5*rain '
+          'G5*and F5*washed E5*the F5*spider G5 E5*out',
+    ),
+    _song(
+      'The Wheels on the Bus',
+      'C4*The F4*wheels F4*on F4*the A4*bus G4*go A4*round C5 A4*and G4*round F4 '
+          'C5*round A4*and G4*round F4 '
+          'G4*all A4*through G4*the F4*town E4 F4',
+    ),
+    _song(
+      'Happy Birthday',
+      'G4*Happy G4 A4*birthday G4 C5*to B4*you '
+          'G4*Happy G4 A4*birthday G4 D5*to C5*you '
+          'G4*Happy G4 G5*birthday E5 C5*dear B4*friend A4 '
+          'F5*Happy F5 E5*birthday C5 D5*to C5*you',
+    ),
+    _song(
+      'Jingle Bells',
+      'E4*Jingle E4 E4*bells '
+          'E4*Jingle E4 E4*bells '
+          'E4*Jingle G4 C4*all D4*the E4*way '
+          'F4*Oh F4*what F4*fun F4*it '
+          'F4*is E4*to E4*ride E4*in E4*a '
+          'G4*one G4*horse F4*open D4 C4*sleigh',
+    ),
+    _song(
+      "If You're Happy and You Know It",
+      'G4*If G4*you\'re C5*happy C5 C5*and C5*you C5*know C5*it B4*clap C5*your D5*hands '
+          'G4*If G4*you\'re D5*happy D5 D5*and D5*you D5*know D5*it C5*clap D5*your E5*hands '
+          'E5*clap E5*clap',
+    ),
+    _song(
+      'Hot Cross Buns',
+      'E4*Hot D4*cross C4*buns '
+          'E4*Hot D4*cross C4*buns '
+          'C4*One C4*a C4*penny C4 D4*two D4*a D4*penny D4 '
+          'E4*Hot D4*cross C4*buns',
+    ),
+    _song(
+      'Rain, Rain, Go Away',
+      'G4*Rain G4*rain E4*go '
+          'G4*away G4 E4*Come '
+          'G4*again A4 B4*another A4 '
+          'G4*day E4 D4 C4',
+    ),
   ];
 
   static const _pitch = <String, double>{
@@ -169,11 +213,15 @@ class _BalloonGameScreenState extends State<BalloonGameScreen>
   int _score = 0;
   int _player = 0;
   int _moveTicket = 0;
+  int _spokenWordId = -1;
+  String _shownWord = '';
+  double _floor = 0.9;
+  bool _linedUp = false;
   _Song? _song;
   bool _done = false;
 
   int get _left {
-    final total = _song?.notes.length ?? 0;
+    final total = _song?.length ?? 0;
     return total - _score;
   }
 
@@ -200,24 +248,27 @@ class _BalloonGameScreenState extends State<BalloonGameScreen>
     _song = song;
     _score = 0;
     _done = false;
+    _spokenWordId = -1;
+    _shownWord = '';
+    if (mounted) context.read<TtsService>().stop();
     _time = 0;
     _last = Duration.zero;
     _bursts.clear();
     _balloons
       ..clear()
-      ..addAll(_freshBalloons(math.min(7, song.notes.length)));
+      ..addAll(_freshBalloons(math.min(7, song.length)));
     _ticker = createTicker(_onTick)..start();
     setState(() {});
   }
 
   List<_Balloon> _freshBalloons(int count) {
-    return List.generate(count, (i) => _spawn(y: 0.22 + i * 0.11));
+    return List.generate(count, (i) => _spawn(y: _floor - i * 0.012));
   }
 
   _Balloon _spawn({double? y}) {
     return _Balloon(
       x: 0.14 + _random.nextDouble() * 0.72,
-      y: y ?? (1.05 + _random.nextDouble() * 0.3),
+      y: y ?? _floor,
       speed: 0.04 + _random.nextDouble() * 0.045,
       size: 34 + _random.nextDouble() * 30,
       color: _colors[_random.nextInt(_colors.length)],
@@ -249,14 +300,20 @@ class _BalloonGameScreenState extends State<BalloonGameScreen>
   }
 
   void _pop(int index, Size size) {
-    if (_done || _song == null || _score >= _song!.notes.length) return;
+    if (_done || _song == null || _score >= _song!.length) return;
     final balloon = _balloons[index];
+    final step = _song!.steps[_score];
     _bursts.add(_Burst(
       at: _center(balloon, size),
       color: balloon.color,
       angles: List.generate(12, (i) => i * math.pi / 6 + _random.nextDouble()),
     ));
-    _play(_song!.notes[_score]);
+    _play(step.note);
+    if (step.wordId != _spokenWordId) {
+      _spokenWordId = step.wordId;
+      _shownWord = step.word;
+      context.read<TtsService>().speak(step.word);
+    }
     _score += 1;
     if (_left <= 0) {
       _done = true;
@@ -348,7 +405,7 @@ class _BalloonGameScreenState extends State<BalloonGameScreen>
                       ),
                     ),
                     Text(
-                      '${song.notes.length}',
+                      '${song.length}',
                       style: const TextStyle(
                         fontSize: 22,
                         fontWeight: FontWeight.w900,
@@ -384,6 +441,15 @@ class _BalloonGameScreenState extends State<BalloonGameScreen>
           child: LayoutBuilder(
             builder: (context, constraints) {
               final size = Size(constraints.maxWidth, constraints.maxHeight);
+              const border = 160 / 3;
+              final floor = ((size.height - border) / size.height).clamp(0.55, 0.98);
+              _floor = floor;
+              if (!_linedUp && _balloons.isNotEmpty) {
+                _linedUp = true;
+                for (var i = 0; i < _balloons.length; i++) {
+                  _balloons[i].y = floor - i * 0.012;
+                }
+              }
               return Stack(
                 children: [
                   GestureDetector(
@@ -398,13 +464,34 @@ class _BalloonGameScreenState extends State<BalloonGameScreen>
                       ),
                     ),
                   ),
+                  if (_shownWord.isNotEmpty)
+                    IgnorePointer(
+                      child: Align(
+                        alignment: const Alignment(0, 0.15),
+                        child: Text(
+                          _shownWord,
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            fontSize: 54,
+                            fontWeight: FontWeight.w900,
+                            color: const Color(0xFF1A3A5C),
+                            shadows: [
+                              Shadow(
+                                color: Colors.white.withValues(alpha: 0.9),
+                                blurRadius: 12,
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
                   Padding(
                     padding: const EdgeInsets.fromLTRB(8, 6, 8, 0),
                     child: _topBar(song),
                   ),
                   if (_done)
                     const Align(
-                      alignment: Alignment(0, 0.72),
+                      alignment: Alignment(0, 0.45),
                       child: Text(
                         'Next song',
                         style: TextStyle(
@@ -414,6 +501,12 @@ class _BalloonGameScreenState extends State<BalloonGameScreen>
                         ),
                       ),
                     ),
+                  const Positioned(
+                    left: 0,
+                    right: 0,
+                    bottom: 0,
+                    child: _BottomBorder(height: border),
+                  ),
                 ],
               );
             },
@@ -496,6 +589,63 @@ class _BalloonGameScreenState extends State<BalloonGameScreen>
       ),
     );
   }
+}
+
+class _BottomBorder extends StatelessWidget {
+  final double height;
+
+  const _BottomBorder({required this.height});
+
+  @override
+  Widget build(BuildContext context) {
+    return IgnorePointer(
+      child: SizedBox(
+        height: height,
+        width: double.infinity,
+        child: const CustomPaint(painter: _BorderPainter()),
+      ),
+    );
+  }
+}
+
+class _BorderPainter extends CustomPainter {
+  const _BorderPainter();
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final rect = Offset.zero & size;
+    canvas.drawRect(
+      rect,
+      Paint()
+        ..shader = const LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [Color(0xFF3E7EBE), Color(0xFF16365F)],
+        ).createShader(rect),
+    );
+    canvas.drawLine(
+      const Offset(0, 1.2),
+      Offset(size.width, 1.2),
+      Paint()
+        ..color = const Color(0xFFFFF3CC)
+        ..strokeWidth = 2.4,
+    );
+    canvas.drawLine(
+      const Offset(0, 5),
+      Offset(size.width, 5),
+      Paint()
+        ..color = const Color(0xFFB9DFFF)
+        ..strokeWidth = 1.2,
+    );
+    final dot = Paint()..color = const Color(0xFFFFF6D8);
+    final y = size.height * 0.62;
+    for (var x = 16.0; x < size.width; x += 26) {
+      canvas.drawCircle(Offset(x, y), 2.1, dot);
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
 
 class _SkyPainter extends CustomPainter {
