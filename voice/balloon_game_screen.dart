@@ -12,6 +12,13 @@ class BalloonGameScreen extends StatefulWidget {
   State<BalloonGameScreen> createState() => _BalloonGameScreenState();
 }
 
+class _Song {
+  final String name;
+  final List<String> notes;
+
+  const _Song(this.name, this.notes);
+}
+
 class _Balloon {
   double x;
   double y;
@@ -41,20 +48,103 @@ class _Burst {
 
 class _BalloonGameScreenState extends State<BalloonGameScreen>
     with SingleTickerProviderStateMixin {
-  static const _melody = <double>[
-    523.25,
-    659.25,
-    783.99,
-    880.00,
-    783.99,
-    659.25,
-    587.33,
-    523.25,
-    587.33,
-    659.25,
-    783.99,
-    659.25,
+  static const _songs = <_Song>[
+    _Song('Twinkle Twinkle Little Star', [
+      'C4', 'C4', 'G4', 'G4', 'A4', 'A4', 'G4',
+      'F4', 'F4', 'E4', 'E4', 'D4', 'D4', 'C4',
+      'G4', 'G4', 'F4', 'F4', 'E4', 'E4', 'D4',
+      'G4', 'G4', 'F4', 'F4', 'E4', 'E4', 'D4',
+      'C4', 'C4', 'G4', 'G4', 'A4', 'A4', 'G4',
+      'F4', 'F4', 'E4', 'E4', 'D4', 'D4', 'C4',
+    ]),
+    _Song('Old MacDonald', [
+      'G4', 'G4', 'G4', 'D4', 'E4', 'E4', 'D4', 'B4', 'B4', 'A4', 'A4', 'G4',
+      'D4', 'G4', 'G4', 'G4', 'D4', 'E4', 'E4', 'D4', 'B4', 'B4', 'A4', 'A4', 'G4',
+    ]),
+    _Song('Pop Goes the Weasel', [
+      'C4', 'C4', 'D4', 'D4', 'E4', 'G4', 'E4', 'C4', 'G3',
+      'C4', 'C4', 'D4', 'D4', 'E4', 'C4', 'G3',
+      'C4', 'C4', 'D4', 'D4', 'E4', 'G4', 'E4', 'C4',
+      'C5', 'D4', 'F4', 'E4', 'C4', 'C4',
+    ]),
+    _Song('Mary Had a Little Lamb', [
+      'E4', 'D4', 'C4', 'D4', 'E4', 'E4', 'E4',
+      'D4', 'D4', 'D4', 'E4', 'G4', 'G4',
+      'E4', 'D4', 'C4', 'D4', 'E4', 'E4', 'E4', 'E4',
+      'D4', 'D4', 'E4', 'D4', 'C4',
+    ]),
+    _Song('Row, Row, Row Your Boat', [
+      'C4', 'C4', 'C4', 'D4', 'E4',
+      'E4', 'D4', 'E4', 'F4', 'G4',
+      'C5', 'C5', 'C5', 'G4', 'G4', 'G4', 'E4', 'E4', 'E4', 'C4', 'C4', 'C4',
+      'G4', 'F4', 'E4', 'D4', 'C4',
+    ]),
+    _Song('London Bridge', [
+      'G4', 'A4', 'G4', 'F4', 'E4', 'F4', 'G4',
+      'D4', 'E4', 'F4',
+      'E4', 'F4', 'G4',
+      'G4', 'A4', 'G4', 'F4', 'E4', 'F4', 'G4',
+      'D4', 'G4', 'E4', 'C4',
+    ]),
+    _Song('Itsy Bitsy Spider', [
+      'G4', 'C5', 'C5', 'C5', 'D5', 'E5', 'E5',
+      'E5', 'D5', 'C5', 'D5', 'E5', 'C5',
+      'E5', 'E5', 'F5', 'G5',
+      'G5', 'F5', 'E5', 'F5', 'G5', 'E5',
+    ]),
+    _Song('The Wheels on the Bus', [
+      'C4', 'F4', 'F4', 'F4', 'A4', 'G4', 'A4', 'C5', 'A4', 'G4', 'F4',
+      'C5', 'A4', 'G4', 'F4',
+      'G4', 'A4', 'G4', 'F4', 'E4', 'F4',
+    ]),
+    _Song('Happy Birthday', [
+      'G4', 'G4', 'A4', 'G4', 'C5', 'B4',
+      'G4', 'G4', 'A4', 'G4', 'D5', 'C5',
+      'G4', 'G4', 'G5', 'E5', 'C5', 'B4', 'A4',
+      'F5', 'F5', 'E5', 'C5', 'D5', 'C5',
+    ]),
+    _Song('Jingle Bells', [
+      'E4', 'E4', 'E4',
+      'E4', 'E4', 'E4',
+      'E4', 'G4', 'C4', 'D4', 'E4',
+      'F4', 'F4', 'F4', 'F4',
+      'F4', 'E4', 'E4', 'E4', 'E4',
+      'G4', 'G4', 'F4', 'D4', 'C4',
+    ]),
+    _Song("If You're Happy and You Know It", [
+      'G4', 'G4', 'C5', 'C5', 'C5', 'C5', 'C5', 'C5', 'B4', 'C5', 'D5',
+      'G4', 'G4', 'D5', 'D5', 'D5', 'D5', 'D5', 'D5', 'C5', 'D5', 'E5',
+      'E5', 'E5',
+    ]),
+    _Song('Hot Cross Buns', [
+      'E4', 'D4', 'C4',
+      'E4', 'D4', 'C4',
+      'C4', 'C4', 'C4', 'C4', 'D4', 'D4', 'D4', 'D4',
+      'E4', 'D4', 'C4',
+    ]),
+    _Song('Rain, Rain, Go Away', [
+      'G4', 'G4', 'E4',
+      'G4', 'G4', 'E4',
+      'G4', 'A4', 'B4', 'A4',
+      'G4', 'E4', 'D4', 'C4',
+    ]),
   ];
+
+  static const _pitch = <String, double>{
+    'G3': 196.00,
+    'C4': 261.63,
+    'D4': 293.66,
+    'E4': 329.63,
+    'F4': 349.23,
+    'G4': 392.00,
+    'A4': 440.00,
+    'B4': 493.88,
+    'C5': 523.25,
+    'D5': 587.33,
+    'E5': 659.25,
+    'F5': 698.46,
+    'G5': 783.99,
+  };
 
   static const _colors = <Color>[
     Color(0xFFFF5A7A),
@@ -71,65 +161,81 @@ class _BalloonGameScreenState extends State<BalloonGameScreen>
   final List<_Balloon> _balloons = [];
   final List<_Burst> _bursts = [];
   final List<AudioPlayer> _players = [];
-  final List<Uint8List> _notes = [];
+  final Map<String, Uint8List> _tones = {};
 
-  late final Ticker _ticker;
+  Ticker? _ticker;
   Duration _last = Duration.zero;
   double _time = 0;
   int _score = 0;
-  int _note = 0;
   int _player = 0;
+  _Song? _song;
+  bool _done = false;
+
+  int get _left {
+    final total = _song?.notes.length ?? 0;
+    return total - _score;
+  }
 
   @override
   void initState() {
     super.initState();
-    for (final freq in _melody) {
-      _notes.add(_tone(freq));
-    }
     for (var i = 0; i < 4; i++) {
       _players.add(AudioPlayer());
     }
-    _balloons.addAll(_freshBalloons());
-    _ticker = createTicker(_onTick)..start();
   }
 
   @override
   void dispose() {
-    _ticker.dispose();
+    _ticker?.dispose();
     for (final player in _players) {
       player.dispose();
     }
     super.dispose();
   }
 
-  List<_Balloon> _freshBalloons() {
-    return List.generate(8, (i) {
-      return _spawn(y: 0.15 + i * 0.12);
-    });
+  void _startSong(_Song song) {
+    _ticker?.dispose();
+    _song = song;
+    _score = 0;
+    _done = false;
+    _time = 0;
+    _last = Duration.zero;
+    _bursts.clear();
+    _balloons
+      ..clear()
+      ..addAll(_freshBalloons(math.min(7, song.notes.length)));
+    _ticker = createTicker(_onTick)..start();
+    setState(() {});
+  }
+
+  List<_Balloon> _freshBalloons(int count) {
+    return List.generate(count, (i) => _spawn(y: 0.22 + i * 0.11));
   }
 
   _Balloon _spawn({double? y}) {
     return _Balloon(
-      x: 0.12 + _random.nextDouble() * 0.76,
-      y: y ?? (1.05 + _random.nextDouble() * 0.35),
-      speed: 0.045 + _random.nextDouble() * 0.055,
-      size: 36 + _random.nextDouble() * 34,
+      x: 0.14 + _random.nextDouble() * 0.72,
+      y: y ?? (1.05 + _random.nextDouble() * 0.3),
+      speed: 0.04 + _random.nextDouble() * 0.045,
+      size: 34 + _random.nextDouble() * 30,
       color: _colors[_random.nextInt(_colors.length)],
       phase: _random.nextDouble() * math.pi * 2,
     );
   }
 
   void _onTick(Duration elapsed) {
+    if (_song == null) return;
     final dt = (elapsed - _last).inMicroseconds / 1000000;
     _last = elapsed;
     if (dt <= 0 || dt > 0.05) return;
     _time += dt;
 
-    for (var i = 0; i < _balloons.length; i++) {
-      final balloon = _balloons[i];
-      balloon.y -= balloon.speed * dt;
-      if (balloon.y < -0.28) {
-        _balloons[i] = _spawn();
+    if (!_done) {
+      for (var i = 0; i < _balloons.length; i++) {
+        _balloons[i].y -= _balloons[i].speed * dt;
+        if (_balloons[i].y < -0.28) {
+          _balloons[i] = _spawn();
+        }
       }
     }
 
@@ -137,28 +243,32 @@ class _BalloonGameScreenState extends State<BalloonGameScreen>
       burst.age += dt;
       return burst.age > 0.6;
     });
-
     if (mounted) setState(() {});
   }
 
   void _pop(int index, Size size) {
+    if (_done || _song == null || _score >= _song!.notes.length) return;
     final balloon = _balloons[index];
-    final at = _center(balloon, size);
     _bursts.add(_Burst(
-      at: at,
+      at: _center(balloon, size),
       color: balloon.color,
       angles: List.generate(12, (i) => i * math.pi / 6 + _random.nextDouble()),
     ));
-    _balloons[index] = _spawn();
+    _play(_song!.notes[_score]);
     _score += 1;
-    _playNext();
+    if (_left <= 0) {
+      _done = true;
+      _balloons.removeAt(index);
+    } else if (_left >= 7) {
+      _balloons[index] = _spawn();
+    } else {
+      _balloons.removeAt(index);
+    }
     setState(() {});
   }
 
-  Future<void> _playNext() async {
-    if (_notes.isEmpty || _players.isEmpty) return;
-    final bytes = _notes[_note % _notes.length];
-    _note += 1;
+  Future<void> _play(String note) async {
+    final bytes = _tones.putIfAbsent(note, () => _tone(_pitch[note] ?? 440));
     final player = _players[_player % _players.length];
     _player += 1;
     try {
@@ -167,31 +277,17 @@ class _BalloonGameScreenState extends State<BalloonGameScreen>
     } catch (_) {}
   }
 
-  void _restart() {
-    setState(() {
-      _score = 0;
-      _note = 0;
-      _bursts.clear();
-      _balloons
-        ..clear()
-        ..addAll(_freshBalloons());
-    });
-  }
-
   Offset _center(_Balloon balloon, Size size) {
     final wobble = math.sin(_time * 1.4 + balloon.phase) * 16;
-    return Offset(
-      balloon.x * size.width + wobble,
-      balloon.y * size.height,
-    );
+    return Offset(balloon.x * size.width + wobble, balloon.y * size.height);
   }
 
   void _handleTap(TapDownDetails details, Size size) {
+    if (_done) return;
     final point = details.localPosition;
     for (var i = _balloons.length - 1; i >= 0; i--) {
-      final center = _center(_balloons[i], size);
       final radius = _balloons[i].size * 1.15;
-      if ((point - center).distance <= radius) {
+      if ((point - _center(_balloons[i], size)).distance <= radius) {
         _pop(i, size);
         return;
       }
@@ -200,6 +296,63 @@ class _BalloonGameScreenState extends State<BalloonGameScreen>
 
   @override
   Widget build(BuildContext context) {
+    if (_song == null) return _songList();
+    return _game();
+  }
+
+  Widget _songList() {
+    return Scaffold(
+      appBar: AppBar(title: const Text('Balloons')),
+      body: ListView.separated(
+        padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
+        itemCount: _songs.length,
+        separatorBuilder: (_, __) => const SizedBox(height: 10),
+        itemBuilder: (context, index) {
+          final song = _songs[index];
+          return Material(
+            color: const Color(0xFF9AD7FF),
+            borderRadius: BorderRadius.circular(18),
+            child: InkWell(
+              borderRadius: BorderRadius.circular(18),
+              onTap: () => _startSong(song),
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(18),
+                  border: Border.all(color: const Color(0xFF1A6FA8), width: 2),
+                ),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        song.name,
+                        style: const TextStyle(
+                          fontSize: 20,
+                          fontWeight: FontWeight.w800,
+                          color: Color(0xFF1A3A5C),
+                        ),
+                      ),
+                    ),
+                    Text(
+                      '${song.notes.length}',
+                      style: const TextStyle(
+                        fontSize: 22,
+                        fontWeight: FontWeight.w900,
+                        color: Color(0xFF1A3A5C),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          );
+        },
+      ),
+    );
+  }
+
+  Widget _game() {
+    final song = _song!;
     return Scaffold(
       body: Container(
         decoration: const BoxDecoration(
@@ -231,46 +384,124 @@ class _BalloonGameScreenState extends State<BalloonGameScreen>
                       ),
                     ),
                   ),
-                  Positioned(
-                    left: 8,
-                    top: 4,
-                    child: IconButton(
-                      onPressed: () => Navigator.pop(context),
-                      icon: const Icon(Icons.arrow_back),
-                      iconSize: 32,
-                      color: const Color(0xFF1A3A5C),
-                      tooltip: 'Back',
-                    ),
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(8, 6, 8, 0),
+                    child: _topBar(song),
                   ),
-                  Positioned(
-                    top: 12,
-                    left: 0,
-                    right: 0,
-                    child: Center(
-                      child: Text(
-                        '$_score',
-                        style: const TextStyle(
-                          fontSize: 40,
-                          fontWeight: FontWeight.w900,
-                          color: Color(0xFF1A3A5C),
-                        ),
-                      ),
-                    ),
-                  ),
-                  Positioned(
-                    right: 8,
-                    top: 4,
-                    child: IconButton(
-                      onPressed: _restart,
-                      icon: const Icon(Icons.refresh),
-                      iconSize: 32,
-                      color: const Color(0xFF1A3A5C),
-                      tooltip: 'Restart',
-                    ),
-                  ),
+                  if (_done) _finished(),
                 ],
               );
             },
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _topBar(_Song song) {
+    return Material(
+      color: Colors.white.withValues(alpha: 0.88),
+      borderRadius: BorderRadius.circular(18),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(4, 2, 4, 8),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Row(
+              children: [
+                IconButton(
+                  onPressed: () {
+                    _ticker?.stop();
+                    setState(() => _song = null);
+                  },
+                  icon: const Icon(Icons.arrow_back),
+                  color: const Color(0xFF1A3A5C),
+                  tooltip: 'Songs',
+                ),
+                Expanded(
+                  child: Text(
+                    song.name,
+                    textAlign: TextAlign.center,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      fontSize: 18,
+                      fontWeight: FontWeight.w800,
+                      color: Color(0xFF1A3A5C),
+                      height: 1.1,
+                    ),
+                  ),
+                ),
+                IconButton(
+                  onPressed: () => _startSong(song),
+                  icon: const Icon(Icons.refresh),
+                  color: const Color(0xFF1A3A5C),
+                  tooltip: 'Restart',
+                ),
+              ],
+            ),
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    '$_left left',
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(
+                      fontSize: 20,
+                      fontWeight: FontWeight.w800,
+                      color: Color(0xFF1A3A5C),
+                    ),
+                  ),
+                ),
+                Text(
+                  '$_score',
+                  style: const TextStyle(
+                    fontSize: 40,
+                    fontWeight: FontWeight.w900,
+                    color: Color(0xFF1A3A5C),
+                    height: 1,
+                  ),
+                ),
+                const Expanded(child: SizedBox()),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _finished() {
+    return Center(
+      child: Material(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(24),
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(22, 20, 22, 16),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Text(
+                'Song complete',
+                style: TextStyle(
+                  fontSize: 28,
+                  fontWeight: FontWeight.w900,
+                  color: Color(0xFF1A3A5C),
+                ),
+              ),
+              const SizedBox(height: 14),
+              FilledButton(
+                onPressed: () => _startSong(_song!),
+                child: const Text('Play again'),
+              ),
+              TextButton(
+                onPressed: () {
+                  _ticker?.stop();
+                  setState(() => _song = null);
+                },
+                child: const Text('Pick a song'),
+              ),
+            ],
           ),
         ),
       ),
@@ -293,20 +524,23 @@ class _SkyPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     for (final balloon in balloons) {
       final wobble = math.sin(time * 1.4 + balloon.phase) * 16;
-      final c = Offset(
-        balloon.x * size.width + wobble,
-        balloon.y * size.height,
+      _drawBalloon(
+        canvas,
+        Offset(balloon.x * size.width + wobble, balloon.y * size.height),
+        balloon.size,
+        balloon.color,
       );
-      _drawBalloon(canvas, c, balloon.size, balloon.color);
     }
-
     for (final burst in bursts) {
       final t = (burst.age / 0.6).clamp(0.0, 1.0);
       final paint = Paint()..color = burst.color.withValues(alpha: 1 - t);
       for (final angle in burst.angles) {
         final dist = 8 + t * 78;
-        final p = burst.at + Offset(math.cos(angle), math.sin(angle)) * dist;
-        canvas.drawCircle(p, (8 * (1 - t)) + 2, paint);
+        canvas.drawCircle(
+          burst.at + Offset(math.cos(angle), math.sin(angle)) * dist,
+          (8 * (1 - t)) + 2,
+          paint,
+        );
       }
     }
   }
@@ -315,10 +549,7 @@ class _SkyPainter extends CustomPainter {
     final width = size * 1.7;
     final height = size * 2.15;
     final body = Paint()..color = color;
-    canvas.drawOval(
-      Rect.fromCenter(center: c, width: width, height: height),
-      body,
-    );
+    canvas.drawOval(Rect.fromCenter(center: c, width: width, height: height), body);
     canvas.drawOval(
       Rect.fromCenter(
         center: c.translate(-width * 0.18, -height * 0.18),
@@ -333,16 +564,15 @@ class _SkyPainter extends CustomPainter {
       ..lineTo(c.dx + 6, c.dy + height / 2 + 10)
       ..close();
     canvas.drawPath(knot, body);
-    final string = Path()
-      ..moveTo(c.dx, c.dy + height / 2 + 10)
-      ..quadraticBezierTo(
-        c.dx + 14,
-        c.dy + height / 2 + 28,
-        c.dx - 2,
-        c.dy + height / 2 + 48,
-      );
     canvas.drawPath(
-      string,
+      Path()
+        ..moveTo(c.dx, c.dy + height / 2 + 10)
+        ..quadraticBezierTo(
+          c.dx + 14,
+          c.dy + height / 2 + 28,
+          c.dx - 2,
+          c.dy + height / 2 + 48,
+        ),
       Paint()
         ..color = const Color(0xFF2A241C)
         ..style = PaintingStyle.stroke
@@ -357,7 +587,7 @@ class _SkyPainter extends CustomPainter {
 
 Uint8List _tone(double freq) {
   const rate = 22050;
-  const seconds = 0.42;
+  const seconds = 0.38;
   final count = (rate * seconds).round();
   final dataSize = count * 2;
   final bytes = BytesBuilder();
@@ -390,11 +620,10 @@ Uint8List _tone(double freq) {
   for (var i = 0; i < count; i++) {
     final t = i / rate;
     final attack = (i / (rate * 0.02)).clamp(0.0, 1.0);
-    final release = ((count - i) / (rate * 0.16)).clamp(0.0, 1.0);
-    final env = attack * release;
+    final release = ((count - i) / (rate * 0.14)).clamp(0.0, 1.0);
     final sample = math.sin(2 * math.pi * freq * t) * 0.82 +
         math.sin(2 * math.pi * freq * 2 * t) * 0.18;
-    add16((sample * env * 0.4 * 32767).round().clamp(-32767, 32767));
+    add16((sample * attack * release * 0.4 * 32767).round().clamp(-32767, 32767));
   }
   return bytes.toBytes();
 }
