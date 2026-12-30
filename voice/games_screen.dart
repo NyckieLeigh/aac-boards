@@ -1,0 +1,173 @@
+import 'package:flutter/material.dart';
+import '../models/board.dart';
+import '../models/word_item.dart';
+import 'balloon_game_screen.dart';
+
+class GamesScreen extends StatelessWidget {
+  final Board board;
+
+  const GamesScreen({super.key, required this.board});
+
+  @override
+  Widget build(BuildContext context) {
+    final games = List<WordItem>.from(board.words)
+      ..sort((a, b) => a.order.compareTo(b.order));
+    final wide = MediaQuery.of(context).size.width > 700;
+
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(_title(board.level)),
+      ),
+      body: games.isEmpty
+          ? const Center(
+              child: Padding(
+                padding: EdgeInsets.all(28),
+                child: Text(
+                  'More games are coming.',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    fontSize: 26,
+                    fontWeight: FontWeight.w800,
+                    color: Color(0xFF8A7355),
+                  ),
+                ),
+              ),
+            )
+          : GridView.builder(
+              padding: const EdgeInsets.all(16),
+              gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                crossAxisCount: wide ? 3 : 2,
+                crossAxisSpacing: 14,
+                mainAxisSpacing: 14,
+                childAspectRatio: 0.9,
+              ),
+              itemCount: games.length,
+              itemBuilder: (context, index) {
+                final game = games[index];
+                return _GameCard(
+                  label: game.label,
+                  onTap: () => _open(context, game),
+                );
+              },
+            ),
+    );
+  }
+
+  void _open(BuildContext context, WordItem game) {
+    if (game.id == 'game_balloons' || game.category == 'balloons') {
+      Navigator.push(
+        context,
+        MaterialPageRoute(builder: (_) => const BalloonGameScreen()),
+      );
+    }
+  }
+
+  String _title(String level) {
+    switch (level) {
+      case 'growing':
+        return 'Growing Games';
+      case 'expanding':
+        return 'Expanding Games';
+      default:
+        return 'Early Games';
+    }
+  }
+}
+
+class _GameCard extends StatelessWidget {
+  final String label;
+  final VoidCallback onTap;
+
+  const _GameCard({required this.label, required this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: const Color(0xFF9AD7FF),
+      borderRadius: BorderRadius.circular(26),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(26),
+        child: Container(
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(26),
+            border: Border.all(color: const Color(0xFF1A6FA8), width: 3),
+          ),
+          padding: const EdgeInsets.all(12),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              const Expanded(child: _BalloonBadge()),
+              const SizedBox(height: 8),
+              Text(
+                label,
+                textAlign: TextAlign.center,
+                style: const TextStyle(
+                  fontSize: 24,
+                  fontWeight: FontWeight.w800,
+                  color: Color(0xFF2A241C),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _BalloonBadge extends StatelessWidget {
+  const _BalloonBadge();
+
+  @override
+  Widget build(BuildContext context) {
+    return CustomPaint(
+      painter: _BadgePainter(),
+      child: const SizedBox.expand(),
+    );
+  }
+}
+
+class _BadgePainter extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size size) {
+    final c = Offset(size.width / 2, size.height * 0.42);
+    final w = size.shortestSide * 0.46;
+    final h = w * 1.25;
+    final body = Paint()..color = const Color(0xFFFF5A7A);
+    canvas.drawOval(Rect.fromCenter(center: c, width: w, height: h), body);
+    canvas.drawOval(
+      Rect.fromCenter(
+        center: c.translate(-w * 0.16, -h * 0.16),
+        width: w * 0.22,
+        height: h * 0.28,
+      ),
+      Paint()..color = const Color(0xFFFFD0DA),
+    );
+    final knot = Path()
+      ..moveTo(c.dx, c.dy + h / 2)
+      ..lineTo(c.dx - 7, c.dy + h / 2 + 10)
+      ..lineTo(c.dx + 7, c.dy + h / 2 + 10)
+      ..close();
+    canvas.drawPath(knot, body);
+    final string = Path()
+      ..moveTo(c.dx, c.dy + h / 2 + 10)
+      ..quadraticBezierTo(
+        c.dx + 16,
+        c.dy + h / 2 + 28,
+        c.dx - 4,
+        c.dy + h / 2 + 46,
+      );
+    canvas.drawPath(
+      string,
+      Paint()
+        ..color = const Color(0xFF2A241C)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 2
+        ..strokeCap = StrokeCap.round,
+    );
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
+}
