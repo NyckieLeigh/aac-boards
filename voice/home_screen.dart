@@ -165,8 +165,15 @@ class _HomeScreenState extends State<HomeScreen> {
                         ? const Center(
                             child: Text('No boards for this level yet.'),
                           )
-                        : ListView.builder(
+                        : GridView.builder(
                             padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+                            gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                              crossAxisCount:
+                                  MediaQuery.of(context).size.width > 700 ? 3 : 2,
+                              crossAxisSpacing: 12,
+                              mainAxisSpacing: 12,
+                              childAspectRatio: 0.78,
+                            ),
                             itemCount: filtered.length,
                             itemBuilder: (context, index) {
                               final board = filtered[index];
@@ -207,38 +214,38 @@ class _BoardChoice extends StatelessWidget {
         .toColor();
     final letter = _initials(board.name);
 
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 14),
-      child: Material(
-        color: fill,
-        elevation: 0,
+    return Material(
+      color: fill,
+      elevation: 0,
+      borderRadius: BorderRadius.circular(26),
+      child: InkWell(
+        onTap: onTap,
         borderRadius: BorderRadius.circular(26),
-        child: InkWell(
-          onTap: onTap,
-          borderRadius: BorderRadius.circular(26),
-          child: Container(
-            width: double.infinity,
-            padding: const EdgeInsets.fromLTRB(16, 16, 16, 18),
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(26),
-              border: Border.all(color: edge, width: 3),
-            ),
-            child: Column(
-              children: [
-                _LetterMark(letter: letter),
-                const SizedBox(height: 10),
-                Text(
-                  board.name,
-                  textAlign: TextAlign.center,
-                  style: const TextStyle(
-                    fontSize: 30,
-                    fontWeight: FontWeight.w800,
-                    color: Color(0xFF2A241C),
-                    height: 1.05,
-                  ),
+        child: Container(
+          width: double.infinity,
+          padding: const EdgeInsets.fromLTRB(10, 14, 10, 12),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(26),
+            border: Border.all(color: edge, width: 3),
+          ),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              _LetterMark(letter: letter),
+              const SizedBox(height: 8),
+              Text(
+                board.name,
+                textAlign: TextAlign.center,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                  fontSize: 22,
+                  fontWeight: FontWeight.w800,
+                  color: Color(0xFF2A241C),
+                  height: 1.05,
                 ),
-              ],
-            ),
+              ),
+            ],
           ),
         ),
       ),
@@ -246,8 +253,7 @@ class _BoardChoice extends StatelessWidget {
   }
 }
 
-/// Blue letters with a black outline, like the letter-board pictures.
-/// One letter for a one-word name, or the first letter of each word.
+/// White letters with a black outline, on the letter-board blue.
 class _LetterMark extends StatelessWidget {
   final String letter;
 
@@ -260,25 +266,25 @@ class _LetterMark extends StatelessWidget {
   Widget build(BuildContext context) {
     final count = letter.length;
     final fontSize = count <= 1
-        ? 48.0
+        ? 40.0
         : count == 2
-            ? 32.0
-            : 24.0;
-    final stroke = count <= 1 ? 7.0 : 5.0;
+            ? 28.0
+            : 20.0;
+    final stroke = count <= 1 ? 6.0 : 4.0;
     final style = TextStyle(
       fontSize: fontSize,
       fontWeight: FontWeight.w900,
       height: 1,
-      letterSpacing: count > 1 ? 1 : 0,
+      letterSpacing: count > 1 ? 0.5 : 0,
     );
 
     return Container(
-      width: 92,
-      height: 92,
+      width: 76,
+      height: 76,
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: _blue,
         shape: BoxShape.circle,
-        border: Border.all(color: _ink, width: 4),
+        border: Border.all(color: _ink, width: 3),
       ),
       alignment: Alignment.center,
       child: Stack(
@@ -294,7 +300,7 @@ class _LetterMark extends StatelessWidget {
                 ..color = _ink,
             ),
           ),
-          Text(letter, style: style.copyWith(color: _blue)),
+          Text(letter, style: style.copyWith(color: Colors.white)),
         ],
       ),
     );
