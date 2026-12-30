@@ -31,7 +31,7 @@ class _Song {
   int get length => steps.length;
 }
 
-_Song _song(String name, String pattern) {
+_Song _lyrics(String name, String pattern) {
   final steps = <_Step>[];
   var id = -1;
   var word = '';
@@ -78,7 +78,7 @@ class _Burst {
 class _BalloonGameScreenState extends State<BalloonGameScreen>
     with SingleTickerProviderStateMixin {
   static final _songs = <_Song>[
-    _song(
+    _lyrics(
       'Twinkle Twinkle Little Star',
       'C4*Twinkle C4 G4*Twinkle G4 A4*little A4 G4*star '
           'F4*How F4*I E4*wonder E4 D4*what D4*you C4*are '
@@ -87,35 +87,35 @@ class _BalloonGameScreenState extends State<BalloonGameScreen>
           'C4*Twinkle C4 G4*Twinkle G4 A4*little A4 G4*star '
           'F4*How F4*I E4*wonder E4 D4*what D4*you C4*are',
     ),
-    _song(
+    _lyrics(
       'Old MacDonald',
       'G4*Old G4*MacDonald G4 D4 E4*had E4*a D4*farm '
           'B4*E B4*I A4*E A4*I G4*O '
           'D4*And G4*on G4*that G4*farm D4*he E4*had E4*a D4*cow '
           'B4*E B4*I A4*E A4*I G4*O',
     ),
-    _song(
+    _lyrics(
       'Pop Goes the Weasel',
       'C4*All C4*around D4 D4*the E4*cobbler\'s G4 E4 C4*bench G3 '
           'C4*The C4*monkey D4 D4*chased E4*the C4*weasel G3 '
           'C4*The C4*monkey D4 D4*thought E4*twas G4*all E4*in C4*fun '
           'C5*Pop D4*goes F4*the E4*weasel C4 C4',
     ),
-    _song(
+    _lyrics(
       'Mary Had a Little Lamb',
       'E4*Mary D4 C4*had D4*a E4*little E4 E4*lamb '
           'D4*little D4 D4*lamb E4*little G4 G4*lamb '
           'E4*Mary D4 C4*had D4*a E4*little E4 E4*lamb E4*its '
           'D4*fleece D4*was E4*white D4*as C4*snow',
     ),
-    _song(
+    _lyrics(
       'Row, Row, Row Your Boat',
       'C4*Row C4*row C4*row D4*your E4*boat '
           'E4*Gently D4 E4*down F4*the G4*stream '
           'C5*Merrily C5 C5 G4*merrily G4 G4 E4*merrily E4 E4 C4*merrily C4 C4 '
           'G4*Life F4*is E4*but D4*a C4*dream',
     ),
-    _song(
+    _lyrics(
       'London Bridge',
       'G4*London A4 G4*Bridge F4*is E4*falling F4 G4*down '
           'D4*falling E4 F4*down '
@@ -123,27 +123,27 @@ class _BalloonGameScreenState extends State<BalloonGameScreen>
           'G4*London A4 G4*Bridge F4*is E4*falling F4 G4*down '
           'D4*My G4*fair E4*lady C4',
     ),
-    _song(
+    _lyrics(
       'Itsy Bitsy Spider',
       'G4*The C5*itsy C5 C5*bitsy D5 E5*spider E5 '
           'E5*went D5*up C5*the D5*water E5 C5*spout '
           'E5*Down E5*came F5*the G5*rain '
           'G5*and F5*washed E5*the F5*spider G5 E5*out',
     ),
-    _song(
+    _lyrics(
       'The Wheels on the Bus',
       'C4*The F4*wheels F4*on F4*the A4*bus G4*go A4*round C5 A4*and G4*round F4 '
           'C5*round A4*and G4*round F4 '
           'G4*all A4*through G4*the F4*town E4 F4',
     ),
-    _song(
+    _lyrics(
       'Happy Birthday',
       'G4*Happy G4 A4*birthday G4 C5*to B4*you '
           'G4*Happy G4 A4*birthday G4 D5*to C5*you '
           'G4*Happy G4 G5*birthday E5 C5*dear B4*friend A4 '
           'F5*Happy F5 E5*birthday C5 D5*to C5*you',
     ),
-    _song(
+    _lyrics(
       'Jingle Bells',
       'E4*Jingle E4 E4*bells '
           'E4*Jingle E4 E4*bells '
@@ -152,20 +152,20 @@ class _BalloonGameScreenState extends State<BalloonGameScreen>
           'F4*is E4*to E4*ride E4*in E4*a '
           'G4*one G4*horse F4*open D4 C4*sleigh',
     ),
-    _song(
+    _lyrics(
       "If You're Happy and You Know It",
       'G4*If G4*you\'re C5*happy C5 C5*and C5*you C5*know C5*it B4*clap C5*your D5*hands '
           'G4*If G4*you\'re D5*happy D5 D5*and D5*you D5*know D5*it C5*clap D5*your E5*hands '
           'E5*clap E5*clap',
     ),
-    _song(
+    _lyrics(
       'Hot Cross Buns',
       'E4*Hot D4*cross C4*buns '
           'E4*Hot D4*cross C4*buns '
           'C4*One C4*a C4*penny C4 D4*two D4*a D4*penny D4 '
           'E4*Hot D4*cross C4*buns',
     ),
-    _song(
+    _lyrics(
       'Rain, Rain, Go Away',
       'G4*Rain G4*rain E4*go '
           'G4*away G4 E4*Come '
