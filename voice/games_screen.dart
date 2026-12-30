@@ -240,4 +240,5 @@ class _BadgePainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(covariant CustomPainter oldDelegate) => fa
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
+}
