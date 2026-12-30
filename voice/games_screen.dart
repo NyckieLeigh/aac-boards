@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../models/board.dart';
 import '../models/word_item.dart';
 import 'balloon_game_screen.dart';
+import 'spelling_game_screen.dart';
 
 class GamesScreen extends StatelessWidget {
   final Board board;
@@ -46,6 +47,7 @@ class GamesScreen extends StatelessWidget {
                 final game = games[index];
                 return _GameCard(
                   label: game.label,
+                  category: game.category,
                   onTap: () => _open(context, game),
                 );
               },
@@ -58,6 +60,13 @@ class GamesScreen extends StatelessWidget {
       Navigator.push(
         context,
         MaterialPageRoute(builder: (_) => const BalloonGameScreen()),
+      );
+      return;
+    }
+    if (game.id == 'game_spelling' || game.category == 'spelling') {
+      Navigator.push(
+        context,
+        MaterialPageRoute(builder: (_) => const SpellingGameScreen()),
       );
     }
   }
@@ -76,14 +85,21 @@ class GamesScreen extends StatelessWidget {
 
 class _GameCard extends StatelessWidget {
   final String label;
+  final String? category;
   final VoidCallback onTap;
 
-  const _GameCard({required this.label, required this.onTap});
+  const _GameCard({
+    required this.label,
+    required this.onTap,
+    this.category,
+  });
 
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: const Color(0xFF9AD7FF),
+      color: category == 'spelling'
+          ? const Color(0xFFFFE08A)
+          : const Color(0xFF9AD7FF),
       borderRadius: BorderRadius.circular(26),
       child: InkWell(
         onTap: onTap,
@@ -91,13 +107,22 @@ class _GameCard extends StatelessWidget {
         child: Container(
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(26),
-            border: Border.all(color: const Color(0xFF1A6FA8), width: 3),
+            border: Border.all(
+              color: category == 'spelling'
+                  ? const Color(0xFFE09020)
+                  : const Color(0xFF1A6FA8),
+              width: 3,
+            ),
           ),
           padding: const EdgeInsets.all(12),
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              const Expanded(child: _BalloonBadge()),
+              Expanded(
+                child: category == 'spelling'
+                    ? const _LetterBadge()
+                    : const _BalloonBadge(),
+              ),
               const SizedBox(height: 8),
               Text(
                 label,
@@ -110,6 +135,52 @@ class _GameCard extends StatelessWidget {
               ),
             ],
           ),
+        ),
+      ),
+    );
+  }
+}
+
+class _LetterBadge extends StatelessWidget {
+  const _LetterBadge();
+
+  @override
+  Widget build(BuildContext context) {
+    return const Row(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        _LetterTile('A', Color(0xFFFF5A7A)),
+        SizedBox(width: 6),
+        _LetterTile('B', Color(0xFF4D96FF)),
+        SizedBox(width: 6),
+        _LetterTile('C', Color(0xFF6BCB77)),
+      ],
+    );
+  }
+}
+
+class _LetterTile extends StatelessWidget {
+  final String letter;
+  final Color color;
+
+  const _LetterTile(this.letter, this.color);
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: 36,
+      height: 36,
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        color: color,
+        borderRadius: BorderRadius.circular(10),
+      ),
+      child: Text(
+        letter,
+        style: const TextStyle(
+          fontSize: 22,
+          fontWeight: FontWeight.w900,
+          color: Colors.white,
         ),
       ),
     );
@@ -169,5 +240,4 @@ class _BadgePainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
-}
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => fa
