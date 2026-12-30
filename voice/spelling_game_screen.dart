@@ -757,7 +757,7 @@ class _LetterSkyPainter extends CustomPainter {
         ),
         textDirection: TextDirection.ltr,
       )..layout();
-      tp.paint(c - Offset(tp.width / 2, tp.height / 2));
+      tp.paint(canvas, c - Offset(tp.width / 2, tp.height / 2));
     }
   }
 
