@@ -143,12 +143,6 @@ class _HomeScreenState extends State<HomeScreen> {
                       ],
                       selected: {_selectedLevel},
                       onSelectionChanged: (newSelection) async {
-                        if (_settings?.childLockEnabled == true) {
-                          final ok = await _requireParentPin(
-                            title: 'Change Level',
-                          );
-                          if (!ok) return;
-                        }
                         setState(() {
                           _selectedLevel = newSelection.first;
                         });
