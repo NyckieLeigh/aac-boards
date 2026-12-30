@@ -168,6 +168,7 @@ class _BalloonGameScreenState extends State<BalloonGameScreen>
   double _time = 0;
   int _score = 0;
   int _player = 0;
+  int _moveTicket = 0;
   _Song? _song;
   bool _done = false;
 
@@ -194,6 +195,7 @@ class _BalloonGameScreenState extends State<BalloonGameScreen>
   }
 
   void _startSong(_Song song) {
+    _moveTicket++;
     _ticker?.dispose();
     _song = song;
     _score = 0;
@@ -259,12 +261,24 @@ class _BalloonGameScreenState extends State<BalloonGameScreen>
     if (_left <= 0) {
       _done = true;
       _balloons.removeAt(index);
+      _playNextSong();
     } else if (_left >= 7) {
       _balloons[index] = _spawn();
     } else {
       _balloons.removeAt(index);
     }
     setState(() {});
+  }
+
+  void _playNextSong() {
+    final ticket = _moveTicket;
+    final current = _song;
+    Future.delayed(const Duration(milliseconds: 900), () {
+      if (!mounted || ticket != _moveTicket || current == null) return;
+      final index = _songs.indexWhere((song) => song.name == current.name);
+      final next = _songs[(index + 1) % _songs.length];
+      _startSong(next);
+    });
   }
 
   Future<void> _play(String note) async {
@@ -388,7 +402,18 @@ class _BalloonGameScreenState extends State<BalloonGameScreen>
                     padding: const EdgeInsets.fromLTRB(8, 6, 8, 0),
                     child: _topBar(song),
                   ),
-                  if (_done) _finished(),
+                  if (_done)
+                    const Align(
+                      alignment: Alignment(0, 0.72),
+                      child: Text(
+                        'Next song',
+                        style: TextStyle(
+                          fontSize: 28,
+                          fontWeight: FontWeight.w900,
+                          color: Color(0xFF1A3A5C),
+                        ),
+                      ),
+                    ),
                 ],
               );
             },
@@ -411,6 +436,7 @@ class _BalloonGameScreenState extends State<BalloonGameScreen>
               children: [
                 IconButton(
                   onPressed: () {
+                    _moveTicket++;
                     _ticker?.stop();
                     setState(() => _song = null);
                   },
@@ -466,43 +492,6 @@ class _BalloonGameScreenState extends State<BalloonGameScreen>
               ],
             ),
           ],
-        ),
-      ),
-    );
-  }
-
-  Widget _finished() {
-    return Center(
-      child: Material(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(24),
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(22, 20, 22, 16),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              const Text(
-                'Song complete',
-                style: TextStyle(
-                  fontSize: 28,
-                  fontWeight: FontWeight.w900,
-                  color: Color(0xFF1A3A5C),
-                ),
-              ),
-              const SizedBox(height: 14),
-              FilledButton(
-                onPressed: () => _startSong(_song!),
-                child: const Text('Play again'),
-              ),
-              TextButton(
-                onPressed: () {
-                  _ticker?.stop();
-                  setState(() => _song = null);
-                },
-                child: const Text('Pick a song'),
-              ),
-            ],
-          ),
         ),
       ),
     );
