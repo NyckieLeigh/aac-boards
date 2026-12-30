@@ -78,6 +78,12 @@ class _HomeScreenState extends State<HomeScreen> {
           category: 'balloons',
           order: 0,
         ),
+        WordItem(
+          id: 'game_spelling',
+          label: 'Spelling',
+          category: 'spelling',
+          order: 1,
+        ),
       ],
     ));
     addBoard(Board(
@@ -100,6 +106,15 @@ class _HomeScreenState extends State<HomeScreen> {
         label: 'Balloons',
         category: 'balloons',
         order: 0,
+      ));
+      changed = true;
+    }
+    if (early != null && !early.words.any((word) => word.id == 'game_spelling')) {
+      early.words.add(WordItem(
+        id: 'game_spelling',
+        label: 'Spelling',
+        category: 'spelling',
+        order: 1,
       ));
       changed = true;
     }
