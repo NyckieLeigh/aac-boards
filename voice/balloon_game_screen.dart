@@ -231,6 +231,7 @@ class _BalloonGameScreenState extends State<BalloonGameScreen>
     for (var i = 0; i < 4; i++) {
       _players.add(AudioPlayer());
     }
+    _ticker = createTicker(_onTick)..start();
   }
 
   @override
@@ -244,20 +245,26 @@ class _BalloonGameScreenState extends State<BalloonGameScreen>
 
   void _startSong(_Song song) {
     _moveTicket++;
-    _ticker?.dispose();
     _song = song;
     _score = 0;
     _done = false;
     _spokenWordId = -1;
     _shownWord = '';
-    if (mounted) context.read<TtsService>().stop();
+    _linedUp = false;
     _time = 0;
     _last = Duration.zero;
     _bursts.clear();
     _balloons
       ..clear()
       ..addAll(_freshBalloons(math.min(7, song.length)));
-    _ticker = createTicker(_onTick)..start();
+    if (mounted) {
+      try {
+        context.read<TtsService>().stop();
+      } catch (_) {}
+    }
+    if (!(_ticker?.isActive ?? false)) {
+      _ticker?.start();
+    }
     setState(() {});
   }
 
@@ -330,11 +337,11 @@ class _BalloonGameScreenState extends State<BalloonGameScreen>
   void _playNextSong() {
     final ticket = _moveTicket;
     final current = _song;
-    Future.delayed(const Duration(milliseconds: 900), () {
+    Future.delayed(const Duration(milliseconds: 1200), () {
       if (!mounted || ticket != _moveTicket || current == null) return;
       final index = _songs.indexWhere((song) => song.name == current.name);
-      final next = _songs[(index + 1) % _songs.length];
-      _startSong(next);
+      final nextIndex = index < 0 ? 0 : (index + 1) % _songs.length;
+      _startSong(_songs[nextIndex]);
     });
   }
 
@@ -490,15 +497,18 @@ class _BalloonGameScreenState extends State<BalloonGameScreen>
                     child: _topBar(song),
                   ),
                   if (_done)
-                    const Align(
-                      alignment: Alignment(0, 0.45),
-                      child: Text(
-                        'Next song',
-                        style: TextStyle(
-                          fontSize: 28,
-                          fontWeight: FontWeight.w900,
-                          color: Color(0xFF1A3A5C),
-                        ),
+                    Align(
+                      alignment: const Alignment(0, 0.45),
+                      child: FilledButton(
+                        onPressed: () {
+                          _moveTicket++;
+                          final current = _song;
+                          if (current == null) return;
+                          final index = _songs.indexWhere((song) => song.name == current.name);
+                          final nextIndex = index < 0 ? 0 : (index + 1) % _songs.length;
+                          _startSong(_songs[nextIndex]);
+                        },
+                        child: const Text('Next song'),
                       ),
                     ),
                   const Positioned(
