@@ -205,7 +205,7 @@ class _BoardChoice extends StatelessWidget {
           (HSLColor.fromColor(fill).lightness * 0.62).clamp(0.18, 0.55),
         )
         .toColor();
-    final letter = _initial(board.name);
+    final letter = _initials(board.name);
 
     return Padding(
       padding: const EdgeInsets.only(bottom: 14),
@@ -246,7 +246,8 @@ class _BoardChoice extends StatelessWidget {
   }
 }
 
-/// Same blue letter and black outline as the letter-board pictures.
+/// Blue letters with a black outline, like the letter-board pictures.
+/// One letter for a one-word name, or the first letter of each word.
 class _LetterMark extends StatelessWidget {
   final String letter;
 
@@ -257,37 +258,29 @@ class _LetterMark extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final lower = letter.toLowerCase();
-    final asset = RegExp(r'^[a-z]$').hasMatch(lower)
-        ? 'assets/symbols/l$lower.jpg'
-        : null;
+    final count = letter.length;
+    final fontSize = count <= 1
+        ? 48.0
+        : count == 2
+            ? 32.0
+            : 24.0;
+    final stroke = count <= 1 ? 7.0 : 5.0;
+    final style = TextStyle(
+      fontSize: fontSize,
+      fontWeight: FontWeight.w900,
+      height: 1,
+      letterSpacing: count > 1 ? 1 : 0,
+    );
 
     return Container(
-      width: 84,
-      height: 84,
+      width: 92,
+      height: 92,
       decoration: BoxDecoration(
         color: Colors.white,
         shape: BoxShape.circle,
-        border: Border.all(color: _ink, width: 3),
+        border: Border.all(color: _ink, width: 4),
       ),
-      clipBehavior: Clip.antiAlias,
-      child: asset == null
-          ? _drawn(letter)
-          : Image.asset(
-              asset,
-              fit: BoxFit.contain,
-              errorBuilder: (_, __, ___) => _drawn(letter),
-            ),
-    );
-  }
-
-  Widget _drawn(String letter) {
-    const style = TextStyle(
-      fontSize: 46,
-      fontWeight: FontWeight.w900,
-      height: 1,
-    );
-    return Center(
+      alignment: Alignment.center,
       child: Stack(
         alignment: Alignment.center,
         children: [
@@ -296,7 +289,8 @@ class _LetterMark extends StatelessWidget {
             style: style.copyWith(
               foreground: Paint()
                 ..style = PaintingStyle.stroke
-                ..strokeWidth = 7
+                ..strokeWidth = stroke
+                ..strokeJoin = StrokeJoin.round
                 ..color = _ink,
             ),
           ),
@@ -307,10 +301,16 @@ class _LetterMark extends StatelessWidget {
   }
 }
 
-String _initial(String name) {
-  final trimmed = name.trim();
-  if (trimmed.isEmpty) return '?';
-  return trimmed[0].toUpperCase();
+String _initials(String name) {
+  final skip = {'and', 'the', 'of', 'a', '&'};
+  final letters = <String>[];
+  for (final raw in name.split(RegExp(r'[^A-Za-z0-9]+'))) {
+    if (raw.isEmpty) continue;
+    if (skip.contains(raw.toLowerCase())) continue;
+    letters.add(raw[0].toUpperCase());
+  }
+  if (letters.isEmpty) return '?';
+  return letters.take(3).join();
 }
 
 Color _colorForBoard(String name) {
