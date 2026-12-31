@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../models/board.dart';
 import '../models/word_item.dart';
 import 'balloon_game_screen.dart';
+import 'letter_trace_screen.dart';
 import 'spelling_game_screen.dart';
 
 class GamesScreen extends StatelessWidget {
@@ -68,6 +69,13 @@ class GamesScreen extends StatelessWidget {
         context,
         MaterialPageRoute(builder: (_) => const SpellingGameScreen()),
       );
+      return;
+    }
+    if (game.id == 'game_tracing' || game.category == 'tracing') {
+      Navigator.push(
+        context,
+        MaterialPageRoute(builder: (_) => const LetterTraceScreen()),
+      );
     }
   }
 
@@ -97,9 +105,7 @@ class _GameCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: category == 'spelling'
-          ? const Color(0xFFFFE08A)
-          : const Color(0xFF9AD7FF),
+      color: _fill,
       borderRadius: BorderRadius.circular(26),
       child: InkWell(
         onTap: onTap,
@@ -107,22 +113,13 @@ class _GameCard extends StatelessWidget {
         child: Container(
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(26),
-            border: Border.all(
-              color: category == 'spelling'
-                  ? const Color(0xFFE09020)
-                  : const Color(0xFF1A6FA8),
-              width: 3,
-            ),
+            border: Border.all(color: _edge, width: 3),
           ),
           padding: const EdgeInsets.all(12),
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Expanded(
-                child: category == 'spelling'
-                    ? const _LetterBadge()
-                    : const _BalloonBadge(),
-              ),
+              Expanded(child: _badge),
               const SizedBox(height: 8),
               Text(
                 label,
@@ -138,6 +135,39 @@ class _GameCard extends StatelessWidget {
         ),
       ),
     );
+  }
+
+  Color get _fill {
+    switch (category) {
+      case 'spelling':
+        return const Color(0xFFFFE08A);
+      case 'tracing':
+        return const Color(0xFFB6F2C4);
+      default:
+        return const Color(0xFF9AD7FF);
+    }
+  }
+
+  Color get _edge {
+    switch (category) {
+      case 'spelling':
+        return const Color(0xFFE09020);
+      case 'tracing':
+        return const Color(0xFF1E9B4A);
+      default:
+        return const Color(0xFF1A6FA8);
+    }
+  }
+
+  Widget get _badge {
+    switch (category) {
+      case 'spelling':
+        return const _LetterBadge();
+      case 'tracing':
+        return const _TraceBadge();
+      default:
+        return const _BalloonBadge();
+    }
   }
 }
 
@@ -181,6 +211,24 @@ class _LetterTile extends StatelessWidget {
           fontSize: 22,
           fontWeight: FontWeight.w900,
           color: Colors.white,
+        ),
+      ),
+    );
+  }
+}
+
+class _TraceBadge extends StatelessWidget {
+  const _TraceBadge();
+
+  @override
+  Widget build(BuildContext context) {
+    return const Center(
+      child: Text(
+        'Aa',
+        style: TextStyle(
+          fontSize: 42,
+          fontWeight: FontWeight.w900,
+          color: Color(0xFF1E9B4A),
         ),
       ),
     );
