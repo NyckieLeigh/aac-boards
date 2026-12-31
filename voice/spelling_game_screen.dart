@@ -536,24 +536,40 @@ class _BoardButton extends StatelessWidget {
         height: 88,
         alignment: Alignment.center,
         decoration: BoxDecoration(
-          color: const Color(0xFFFFF8E7),
+          color: const Color(0xFF2BD15A),
           borderRadius: BorderRadius.circular(22),
-          border: Border.all(color: const Color(0xFFC4A46A), width: 3),
+          border: Border.all(color: const Color(0xFF128A32), width: 4),
           boxShadow: const [
             BoxShadow(
-              color: Color(0xFFC4A46A),
+              color: Color(0xFF128A32),
               blurRadius: 0,
               offset: Offset(0, 6),
             ),
           ],
         ),
-        child: Text(
-          label,
-          style: const TextStyle(
-            fontSize: 36,
-            fontWeight: FontWeight.w900,
-            color: Color(0xFF3E3428),
-          ),
+        child: Stack(
+          alignment: Alignment.center,
+          children: [
+            Text(
+              label,
+              style: TextStyle(
+                fontSize: 36,
+                fontWeight: FontWeight.w900,
+                foreground: Paint()
+                  ..style = PaintingStyle.stroke
+                  ..strokeWidth = 6
+                  ..color = Colors.black,
+              ),
+            ),
+            Text(
+              label,
+              style: const TextStyle(
+                fontSize: 36,
+                fontWeight: FontWeight.w900,
+                color: Colors.white,
+              ),
+            ),
+          ],
         ),
       ),
     );
