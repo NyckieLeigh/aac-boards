@@ -83,6 +83,7 @@ class _SpellingGameScreenState extends State<SpellingGameScreen>
   int _cheerPick = 0;
   String _cheerText = 'Well Done!!';
   bool _celebrating = false;
+  bool _finishing = false;
   int _advanceTicket = 0;
   final List<String?> _built = [];
   List<String> _pool = [];
@@ -118,20 +119,34 @@ class _SpellingGameScreenState extends State<SpellingGameScreen>
     _say(_word.text);
   }
 
-  void _say(String text) {
+  Future<void> _say(String text) async {
     if (!mounted || text.trim().isEmpty) return;
-    context.read<TtsService>().speak(text);
+    try {
+      await context.read<TtsService>().speak(text);
+    } catch (_) {}
   }
 
-  void _sayLetter(String letter, bool finished) {
-    if (finished) return;
-    _say(letter);
+  Future<void> _finishWord(String lastLetter) async {
+    final ticket = _advanceTicket;
+    final word = _word.text;
+    await _say(lastLetter);
+    if (!mounted || ticket != _advanceTicket) return;
+    await _say(word);
+    if (!mounted || ticket != _advanceTicket) return;
+    setState(() {
+      _celebrating = true;
+      _cheerText = _cheers[_cheerPick % _cheers.length];
+      _cheerPick += 1;
+      _stars += 1;
+    });
+    _say(_cheerText);
   }
 
   void _startWord() {
     _advanceTicket++;
     _place = 0;
     _celebrating = false;
+    _finishing = false;
     _built
       ..clear()
       ..addAll(List<String?>.filled(_word.letters.length, null));
@@ -158,11 +173,7 @@ class _SpellingGameScreenState extends State<SpellingGameScreen>
     _play(_yesSound);
     _place += 1;
     if (_place >= _word.letters.length) {
-      _celebrating = true;
-      _cheerText = _cheers[_cheerPick % _cheers.length];
-      _cheerPick += 1;
-      _stars += 1;
-      _say(_cheerText);
+      _finishing = true;
     }
   }
 
@@ -198,7 +209,7 @@ class _SpellingGameScreenState extends State<SpellingGameScreen>
   }
 
   void _popBalloon(int index) {
-    if (_celebrating || _mode != 'balloons') return;
+    if (_celebrating || _finishing || _mode != 'balloons') return;
     final balloon = _balloons[index];
     final needed = _word.letters[_place];
     final correct = balloon.letter == needed;
@@ -209,15 +220,18 @@ class _SpellingGameScreenState extends State<SpellingGameScreen>
     } else {
       _wrong();
     }
-    _sayLetter(balloon.letter, finished);
-    if (!_celebrating) {
+    if (finished) {
+      _balloons.removeAt(index);
+      _finishWord(balloon.letter);
+    } else {
       _balloons[index] = _spawn();
+      _say(balloon.letter);
     }
     setState(() {});
   }
 
   void _tapPoolLetter(int index) {
-    if (_celebrating || _mode != 'builder' || index >= _pool.length) return;
+    if (_celebrating || _finishing || _mode != 'builder' || index >= _pool.length) return;
     final letter = _pool[index];
     final correct = letter == _word.letters[_place];
     final finished = correct && _place + 1 >= _word.letters.length;
@@ -228,7 +242,11 @@ class _SpellingGameScreenState extends State<SpellingGameScreen>
     } else {
       _wrong();
     }
-    _sayLetter(letter, finished);
+    if (finished) {
+      _finishWord(letter);
+    } else {
+      _say(letter);
+    }
     setState(() {});
   }
 
@@ -581,24 +599,7 @@ class _ModeButton extends StatelessWidget {
   final Color edge;
   final String title;
   final String subtitle;
-  final VoidCallback onTap;
-
-  const _ModeButton({
-    required this.color,
-    required this.edge,
-    required this.title,
-    required this.subtitle,
-    required this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Material(
-      color: color,
-      borderRadius: BorderRadius.circular(28),
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(28),
+ dius: BorderRadius.circular(28),
         child: Container(
           width: double.infinity,
           alignment: Alignment.center,
