@@ -599,7 +599,24 @@ class _ModeButton extends StatelessWidget {
   final Color edge;
   final String title;
   final String subtitle;
- dius: BorderRadius.circular(28),
+  final VoidCallback onTap;
+
+  const _ModeButton({
+    required this.color,
+    required this.edge,
+    required this.title,
+    required this.subtitle,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: color,
+      borderRadius: BorderRadius.circular(28),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(28),
         child: Container(
           width: double.infinity,
           alignment: Alignment.center,
